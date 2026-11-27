@@ -3,7 +3,7 @@ import gsap from 'gsap';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
 import { ArrowUpRight, RotateCcw, Sparkles } from 'lucide-react';
 import Fireworks from './Fireworks';
-import { WISHES, PARTY_SONG_SRC } from '../lib/data';
+import { WISHES } from '../lib/data';
 import { sound } from '../lib/audio';
 import { useReducedMotion } from '../lib/hooks';
 
@@ -11,7 +11,6 @@ gsap.registerPlugin(ScrollTrigger);
 
 export default function Finale({ echoes, burst, onBurst, onNotify, onRestart, soundOn, onFinaleEnter }) {
   const section = useRef(null);
-  const partySong = useRef(null);
   const started = useRef(false);
   const reduced = useReducedMotion();
   const [celebrating, setCelebrating] = useState(false);
@@ -29,12 +28,6 @@ export default function Finale({ echoes, burst, onBurst, onNotify, onRestart, so
       if (started.current) return;
       started.current = true;
       onFinaleEnter?.();
-      if (soundOn && partySong.current) {
-        if (partySong.current.readyState > 0) partySong.current.currentTime = 0;
-        partySong.current.volume = 0.82;
-        const playback = partySong.current.play();
-        if (playback?.catch) playback.catch(() => {});
-      }
       setTimeout(() => { setCelebrating(true); sound.chime(); }, soundOn ? 600 : 0);
       [
         ['THE FINAL CHAPTER', 'This one is just for you.'],
@@ -115,7 +108,6 @@ export default function Finale({ echoes, burst, onBurst, onNotify, onRestart, so
 
   return (
     <section className={`finale ${celebrating ? 'celebrate' : ''} ${aurora ? 'aurora' : ''}`} id="finale" ref={section}>
-      <audio ref={partySong} src={PARTY_SONG_SRC} preload="auto" aria-hidden="true" />
       <div className="finale-bg" aria-hidden="true"><i /><i /><i /></div>
       <Fireworks active={celebrating} burst={burst} reduced={reduced} aurora={aurora} />
       <div className="finale-grid" aria-hidden="true" />

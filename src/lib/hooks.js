@@ -92,11 +92,21 @@ export function useVisible(ref, rootMargin = '200px') {
   return visible;
 }
 
-export function scrollToId(id) {
+export function scrollToId(id, { instant = false } = {}) {
   const el = document.getElementById(id);
   if (!el) return;
   const reduced = window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
-  el.scrollIntoView({ behavior: reduced ? 'auto' : 'smooth', block: 'start' });
+  const coarse = window.matchMedia?.('(pointer: coarse)').matches;
+  const top = el.getBoundingClientRect().top + window.scrollY;
+  if (instant || reduced || coarse) {
+    const root = document.documentElement;
+    const previous = root.style.scrollBehavior;
+    root.style.scrollBehavior = 'auto';
+    window.scrollTo(0, top);
+    root.style.scrollBehavior = previous;
+    return;
+  }
+  window.scrollTo({ top, behavior: 'smooth' });
 }
 
 export function useVideoPoster(src) {

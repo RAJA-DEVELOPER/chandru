@@ -194,7 +194,7 @@ function EchoOrb({ onCollect, found }) {
   );
 }
 
-function PhotoShards({ onMemory, mobile, reduced }) {
+function PhotoShards({ onMemory, mobile, reduced, progress }) {
   const textures = useLoader(THREE.TextureLoader, PHOTOS);
   const group = useRef(null);
   const { gl } = useThree();
@@ -218,34 +218,50 @@ function PhotoShards({ onMemory, mobile, reduced }) {
       [2.4, 1.3, -5.6, -0.16],
     ];
     const mobilePlaces = [
-      [-0.55, 0.65, -2.2, -0.08],
-      [0.55, -0.45, -3.6, 0.08],
+      [-0.62, 0.72, -2.2, -0.08],
+      [0.62, 0.28, -3.1, 0.08],
+      [-0.5, -0.65, -4.1, 0.06],
+      [0.55, -1.05, -5, -0.06],
     ];
     return (mobile ? mobilePlaces : desktop).map((p, i) => ({ p, i }));
   }, [mobile]);
   useFrame(({ clock }) => {
-    if (!group.current || reduced) return;
-    group.current.rotation.y = Math.sin(clock.elapsedTime * 0.12) * 0.06;
+    if (!group.current) return;
+    const p = reduced ? 1 : progress.current;
+    group.current.rotation.y = reduced ? 0 : Math.sin(clock.elapsedTime * 0.12) * 0.06;
     group.current.children.forEach((child, i) => {
-      child.rotation.y += 0.0018 * (i % 2 ? 1 : -1);
-      child.position.y += Math.sin(clock.elapsedTime * 0.7 + i) * 0.0015;
+      const raw = Math.min(1, Math.max(0, (p - i * 0.055) / 0.52));
+      const t = 1 - Math.pow(1 - raw, 3);
+      const [x, y, z, rotation] = items[i].p;
+      const centerY = 0.12 + i * 0.015;
+      const centerZ = -2.8 - i * 0.035;
+      const idleY = reduced ? 0 : Math.sin(clock.elapsedTime * 0.7 + i) * 0.035 * t;
+      child.position.set(x * t, centerY + (y - centerY) * t + idleY, centerZ + (z - centerZ) * t);
+      child.rotation.z = rotation * t;
+      child.rotation.y = reduced ? 0 : Math.sin(clock.elapsedTime * 0.12 + i) * 0.05 * t;
+      const startScale = mobile ? 0.62 : 0.55;
+      const endScale = mobile ? 0.9 : 1;
+      child.scale.setScalar(startScale + (endScale - startScale) * t);
+      const reveal = Math.min(1, raw * 3.2);
+      if (child.children[0]?.material) child.children[0].material.opacity = reveal;
+      if (child.children[1]?.material) child.children[1].material.opacity = reveal * 0.28;
     });
   });
   return (
     <group ref={group}>
-      {items.map(({ p, i }) => (
-        <group key={i} position={[p[0], p[1], p[2]]} rotation={[0, 0, p[3]]} scale={mobile ? 0.9 : 1}>
+      {items.map(({ i }) => (
+        <group key={i} position={[0, 0.12, -2.8]}>
           <mesh
             onPointerOver={(e) => { e.stopPropagation(); document.body.classList.add('hot-3d'); }}
             onPointerOut={() => document.body.classList.remove('hot-3d')}
             onClick={(e) => { e.stopPropagation(); onMemory(i); }}
           >
             <planeGeometry args={[1.05, 3]} />
-            <meshBasicMaterial map={textures[i]} side={THREE.DoubleSide} toneMapped={false} />
+            <meshBasicMaterial map={textures[i]} side={THREE.DoubleSide} toneMapped={false} transparent opacity={0} depthWrite={false} />
           </mesh>
           <mesh position={[0, 0, -0.015]}>
             <planeGeometry args={[1.19, 3.14]} />
-            <meshBasicMaterial color={i % 2 ? '#f2a3c4' : '#b899ed'} wireframe transparent opacity={0.28} />
+            <meshBasicMaterial color={i % 2 ? '#f2a3c4' : '#b899ed'} wireframe transparent opacity={0} depthWrite={false} />
           </mesh>
         </group>
       ))}
@@ -273,7 +289,7 @@ function Scene({ pointer, progress, onOrb, onMemory, found, mobile, reduced }) {
       <Stairs />
       <Portal reduced={reduced} />
       <Monogram />
-      <PhotoShards onMemory={onMemory} mobile={mobile} reduced={reduced} />
+      <PhotoShards onMemory={onMemory} mobile={mobile} reduced={reduced} progress={progress} />
       <EchoOrb onCollect={onOrb} found={found} />
     </>
   );

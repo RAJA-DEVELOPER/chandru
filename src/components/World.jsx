@@ -3,7 +3,7 @@ import gsap from 'gsap';
 import { ArrowDown, Move3d, Sparkles } from 'lucide-react';
 import ImpossibleRoom from '../three/ImpossibleRoom';
 import { ECHOES, PHOTOS } from '../lib/data';
-import { useIsMobile, usePointer, useReducedMotion, useSectionProgress, useVisible } from '../lib/hooks';
+import { scrollToId, useIsMobile, usePointer, useReducedMotion, useSectionProgress, useVisible } from '../lib/hooks';
 import { sound } from '../lib/audio';
 
 const CHAPTERS = [

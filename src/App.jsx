@@ -1,7 +1,7 @@
 import React, { useCallback, useEffect, useRef, useState } from 'react';
 import { ArrowUpRight, Menu as MenuIcon, Sparkles, X } from 'lucide-react';
 import { sound } from './lib/audio';
-import { CHAPTERS, SONG_SRC } from './lib/data';
+import { CHAPTERS, PARTY_SONG_SRC, SONG_SRC } from './lib/data';
 import { scrollToId } from './lib/hooks';
 import Hero from './components/Hero';
 import LittleSurprise from './components/LittleSurprise';
@@ -237,6 +237,7 @@ export default function App() {
   const [giftOpened, setGiftOpened] = useState(false);
   const buffer = useRef('');
   const song = useRef(null);
+  const partySong = useRef(null);
 
   const notify = useCallback((title, text) => setToast({ title, text }), []);
 
@@ -269,9 +270,27 @@ export default function App() {
       document.body.dataset.unlocked = 'true';
       sound.setMood(2);
     }, 900);
-    setTimeout(() => scrollToId('world'), 1500);
     setTimeout(() => setUnlocking(false), 2050);
   }, [unlocking, unlocked, soundOn]);
+
+  useEffect(() => {
+    if (!unlocked) return;
+    let tries = 0;
+    let timer;
+    const go = () => {
+      const el = document.getElementById('world');
+      if (!el && tries < 40) {
+        tries += 1;
+        timer = setTimeout(go, 100);
+        return;
+      }
+      if (!el) return;
+      scrollToId('world', { instant: true });
+      setTimeout(() => scrollToId('world', { instant: true }), 250);
+    };
+    timer = setTimeout(go, 60);
+    return () => clearTimeout(timer);
+  }, [unlocked]);
 
   useEffect(() => {
     if ('scrollRestoration' in window.history) window.history.scrollRestoration = 'manual';
@@ -345,9 +364,29 @@ export default function App() {
     if (song.current) song.current.pause();
   }, []);
 
+  const openGift = useCallback(() => {
+    stopCreationSong();
+    if (soundOn && partySong.current) {
+      if (partySong.current.readyState > 0) partySong.current.currentTime = 0;
+      partySong.current.volume = 0.82;
+      const playback = partySong.current.play();
+      if (playback?.catch) playback.catch(() => {});
+    }
+    setGiftOpened(true);
+  }, [soundOn, stopCreationSong]);
+
+  const restart = useCallback(() => {
+    if (partySong.current) {
+      partySong.current.pause();
+      partySong.current.currentTime = 0;
+    }
+    scrollToId('little-surprise');
+  }, []);
+
   return (
     <>
       <audio ref={song} src={SONG_SRC} preload="auto" aria-hidden="true" />
+      <audio ref={partySong} src={PARTY_SONG_SRC} preload="auto" aria-hidden="true" />
       <Preloader onStart={onStart} />
       <div className={`site ${unlocked ? 'is-unlocked' : ''}`}>
         <div className="atmosphere" aria-hidden="true"><i className="grain" /><i className="scanlines" /><i className="vignette" /></div>
@@ -378,7 +417,7 @@ export default function App() {
                 onPlay={() => setTheater(true)}
                 onNotify={notify}
                 giftOpened={giftOpened}
-                onOpenGift={() => setGiftOpened(true)}
+                onOpenGift={openGift}
               />
               {giftOpened && (
                 <Finale
@@ -386,7 +425,7 @@ export default function App() {
                   burst={burst}
                   onBurst={() => setBurst((b) => b + 1)}
                   onNotify={notify}
-                  onRestart={() => scrollToId('little-surprise')}
+                  onRestart={restart}
                   soundOn={soundOn}
                   onFinaleEnter={stopCreationSong}
                 />
