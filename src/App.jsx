@@ -25,7 +25,7 @@ function Preloader({ onStart }) {
     let value = 0;
     const images = [1, 2, 3, 4].map((i) => {
       const img = new Image();
-      img.src = `/assets/images/kannamma-${i}.jpg`;
+      img.src = `${import.meta.env.BASE_URL}assets/images/kannamma-${i}.jpg`;
       return img;
     });
     const timer = setInterval(() => {

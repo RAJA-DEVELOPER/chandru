@@ -1,7 +1,9 @@
-export const PHOTOS = [1, 2, 3, 4].map((i) => `/assets/images/kannamma-${i}.jpg`);
-export const VIDEO_SRC = '/assets/videos/kannamma-surprise.mp4';
-export const SONG_SRC = '/assets/audio/nk-creation-world.mp3';
-export const PARTY_SONG_SRC = '/assets/audio/whatsapp-status.mp3';
+const BASE = import.meta.env.BASE_URL;
+
+export const PHOTOS = [1, 2, 3, 4].map((i) => `${BASE}assets/images/kannamma-${i}.jpg`);
+export const VIDEO_SRC = `${BASE}assets/videos/kannamma-surprise.mp4`;
+export const SONG_SRC = `${BASE}assets/audio/kannamma-song.mp3`;
+export const PARTY_SONG_SRC = `${BASE}assets/audio/whatsapp-status.mp3`;
 
 export const MEMORIES = [
   {

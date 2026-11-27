@@ -11,7 +11,7 @@ export default function Chocolate() {
       </div>
       <div className="chocolate-layout">
         <figure className="chocolate-card">
-          <img src="/assets/images/chocolate.jpeg" alt="The chocolate from the night shift" />
+          <img src={`${import.meta.env.BASE_URL}assets/images/chocolate.jpeg`} alt="The chocolate from the night shift" />
           <figcaption>THE CHOCOLATE YOU GAVE ME</figcaption>
         </figure>
         <div className="chocolate-copy">
