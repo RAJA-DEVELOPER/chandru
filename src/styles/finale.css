@@ -1,0 +1,135 @@
+.finale {
+  position: relative;
+  min-height: 130svh;
+  padding: 100px 4vw 110px;
+  overflow: hidden;
+  background: #07050c;
+  transition: background 1.4s ease;
+}
+.finale.celebrate { background: radial-gradient(ellipse at 50% 45%, rgba(150,75,220,.24), rgba(60,20,90,.12) 45%, #08050e 80%); }
+.finale.aurora { background: radial-gradient(ellipse at 50% 40%, rgba(220,80,170,.25), rgba(80,50,180,.18) 45%, #06040b 85%); }
+.finale-bg { position: absolute; inset: 0; z-index: 0; pointer-events: none; overflow: hidden; }
+.finale-bg i { position: absolute; width: 55vw; height: 55vw; border-radius: 50%; filter: blur(90px); opacity: .16; }
+.finale-bg i:nth-child(1) { left: -18vw; top: 12%; background: #8b5cf6; }
+.finale-bg i:nth-child(2) { right: -20vw; top: 34%; background: #f472b6; }
+.finale-bg i:nth-child(3) { left: 28vw; bottom: -30vw; background: #a78bfa; }
+.finale.celebrate .finale-bg i { opacity: .3; animation: drift 14s ease-in-out infinite alternate; }
+.finale.celebrate .finale-bg i:nth-child(2) { animation-delay: -5s; }
+@keyframes drift { to { transform: translate(8vw, -6vh) scale(1.15); } }
+.finale.aurora .finale-bg::after {
+  content: '';
+  position: absolute;
+  inset: -30% -10% 30%;
+  background: conic-gradient(from 200deg at 50% 100%, transparent, rgba(120,255,210,.14), rgba(160,100,255,.2), rgba(255,120,190,.14), transparent);
+  filter: blur(50px);
+  animation: auroraShift 12s ease-in-out infinite alternate;
+}
+@keyframes auroraShift { to { transform: rotate(12deg) scale(1.15); opacity: .7; } }
+.fireworks { position: absolute; inset: 0; z-index: 1; width: 100%; height: 100%; touch-action: manipulation; }
+.finale-grid {
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  pointer-events: none;
+  background-image: linear-gradient(rgba(198,180,255,.04) 1px, transparent 1px), linear-gradient(90deg, rgba(198,180,255,.04) 1px, transparent 1px);
+  background-size: 80px 80px;
+  mask-image: radial-gradient(circle at 50% 45%, #000, transparent 70%);
+}
+.finale-head { position: relative; z-index: 4; display: flex; justify-content: space-between; gap: 14px; }
+.finale-copy { position: relative; z-index: 4; max-width: 1100px; margin: 0 auto; padding-top: clamp(120px, 22vh, 240px); text-align: center; }
+.finale-kicker { margin: 0 0 30px; font-family: var(--mono) !important; font-size: 10px; letter-spacing: .26em; color: var(--rose) !important; }
+.finale-title { margin: 0; display: flex; flex-direction: column; align-items: center; perspective: 800px; }
+.finale-word {
+  display: block;
+  font-family: var(--display);
+  font-weight: 800;
+  font-size: clamp(72px, 16vw, 246px);
+  line-height: .78;
+  letter-spacing: -.075em;
+  color: #f7f3ff;
+  text-shadow: 0 0 90px rgba(169,140,245,.28);
+}
+.serif-word { font-family: var(--serif); font-style: italic; font-weight: 400; color: var(--rose); letter-spacing: -.04em; font-size: clamp(84px, 18vw, 270px); }
+.finale.celebrate .finale-word { animation: finaleGlow 3.5s ease-in-out infinite alternate; }
+@keyframes finaleGlow { to { text-shadow: 0 0 130px rgba(242,163,196,.6); } }
+.name-lockup { display: flex; flex-direction: column; align-items: center; gap: 12px; margin-top: 44px; }
+.name-lockup b { font-family: var(--display); font-weight: 700; font-size: clamp(18px, 3vw, 42px); letter-spacing: .22em; color: #efe9f6; }
+.name-lockup span { font-family: var(--mono) !important; font-size: clamp(10px, 1.2vw, 14px); letter-spacing: .28em; color: var(--rose); }
+.name-lockup i { font-style: normal; }
+.wish-zone { margin-top: 44px; display: flex; flex-direction: column; align-items: center; gap: 18px; }
+.wish-button {
+  position: relative;
+  overflow: hidden;
+  display: inline-flex;
+  align-items: center;
+  gap: 14px;
+  padding: 15px 24px;
+  border: 1px solid rgba(242,163,196,.55);
+  background: rgba(242,163,196,.07);
+  font-family: var(--mono);
+  font-size: 10px;
+  letter-spacing: .18em;
+  color: #f4e8f0;
+  user-select: none;
+  touch-action: none;
+}
+.wish-button .charge-fill { position: absolute; inset: 0 auto 0 0; width: var(--charge); background: rgba(242,163,196,.28); pointer-events: none; }
+.wish-button > * { position: relative; z-index: 1; }
+.wish-button:hover, .wish-button.charging { border-color: var(--rose); }
+.wish-text { margin: 0; max-width: 640px; font-family: var(--serif); font-style: italic; font-size: clamp(21px, 2.5vw, 34px); line-height: 1.3; color: #ffe6f1; animation: wishIn .6s ease both; }
+@keyframes wishIn { from { opacity: 0; transform: translateY(18px); } }
+.finale-actions { margin-top: 30px; display: flex; align-items: center; justify-content: center; gap: 28px; }
+.finale-actions button { display: inline-flex; align-items: center; gap: 8px; border: 0; background: none; font-family: var(--mono); font-size: 9px; letter-spacing: .16em; color: #9d94a6; }
+.finale-actions button:hover { color: var(--rose); }
+.finale-engrave { border-bottom: 1px dashed rgba(242,163,196,.4) !important; padding-bottom: 3px; }
+.aurora-note { margin-top: 26px; font-family: var(--mono) !important; font-size: 9px; letter-spacing: .2em; color: #a8f0d0; }
+.finale-number {
+  position: absolute;
+  z-index: 2;
+  right: 3vw;
+  top: 20%;
+  font-family: var(--display);
+  font-weight: 800;
+  font-size: clamp(100px, 18vw, 290px);
+  line-height: .7;
+  color: transparent;
+  -webkit-text-stroke: 1px rgba(198,180,255,.1);
+  pointer-events: none;
+}
+.finale-number i { display: block; font-style: normal; margin-left: .3em; }
+.birthday-stamp {
+  position: absolute;
+  z-index: 3;
+  left: 4vw;
+  top: 42%;
+  transform: rotate(-8deg);
+  padding: 14px 16px;
+  border: 1px solid rgba(242,163,196,.35);
+  font-family: var(--mono) !important;
+  font-size: 9px;
+  line-height: 1.7;
+  letter-spacing: .16em;
+  color: rgba(242,163,196,.7);
+}
+.finale-footer { position: absolute; z-index: 4; left: 4vw; right: 4vw; bottom: 38px; display: flex; justify-content: space-between; gap: 14px; font-size: 8px; }
+
+@media (max-width: 900px) {
+  .finale { padding: 88px 6vw 100px; min-height: 120svh; }
+  .finale-head { font-size: 8px; }
+  .finale-head span:last-child { display: none; }
+  .finale-copy { padding-top: 130px; }
+  .finale-word { font-size: 21vw; }
+  .serif-word { font-size: 23vw; }
+  .name-lockup { margin-top: 30px; }
+  .name-lockup b { font-size: clamp(15px, 4.5vw, 24px); letter-spacing: .16em; }
+  .finale-number { display: none; }
+  .birthday-stamp { left: 6vw; top: auto; bottom: 150px; transform: rotate(-6deg); font-size: 7px; }
+  .wish-button { font-size: 8px; padding: 12px 14px; }
+  .finale-actions { flex-direction: column; gap: 14px; }
+  .finale-footer { left: 6vw; right: 6vw; bottom: 26px; flex-direction: column; gap: 6px; font-size: 7px; }
+}
+@media (max-width: 420px) {
+  .finale-word { font-size: 20vw; }
+  .serif-word { font-size: 22vw; }
+  .birthday-stamp { display: none; }
+}
